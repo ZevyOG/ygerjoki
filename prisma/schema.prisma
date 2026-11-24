@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  role         String   @default("CUSTOMER") // "CUSTOMER" | "ADMIN"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  orders       Order[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Order {
+  id             String   @id @default(cuid())
+  code           String   @unique
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceType    String   // "LEVEL" | "PRESTIGE"
+  serviceDetail  String   // JSON string data spesifik layanan
+  detailSummary  String   // Ringkasan human-readable misal "10 Level" atau "Prestige 1 → 4"
+  robloxUsername String
+  note           String?
+  adminNote      String?
+  originalPrice  Int      // Integer Rupiah
+  discount       Int      // Integer Rupiah
+  totalPrice     Int      // originalPrice - discount
+  status         String   @default("PENDING") // PENDING, DIPROSES, SELESAI, DIBATALKAN
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+  @@index([code])
+  @@index([status])
+  @@index([serviceType])
+  @@index([createdAt])
+}
