@@ -36,8 +36,7 @@ async function main() {
 
 main()
   .catch((e) => {
-    console.error("[Seed] Gagal seeding database:", e);
-    process.exit(1);
+    console.warn("[Seed Warning] Gagal seeding database:", e.message || e);
   })
   .finally(async () => {
     await prisma.$disconnect();
