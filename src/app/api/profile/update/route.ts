@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { updateProfileSchema } from "@/lib/validations";
+import { parseJsonBody } from "@/lib/utils";
 
 export async function PATCH(request: Request) {
   try {
@@ -10,7 +11,10 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Sesi Anda telah berakhir. Silakan login kembali." }, { status: 401 });
     }
 
-    const body = await request.json();
+    const body = await parseJsonBody(request);
+    if (!body) {
+      return NextResponse.json({ error: "Format data permintaan tidak valid." }, { status: 400 });
+    }
     const parsed = updateProfileSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message || "Data profil tidak valid" }, { status: 400 });

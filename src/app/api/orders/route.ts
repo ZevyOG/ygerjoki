@@ -3,8 +3,9 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { createOrderSchema } from "@/lib/validations";
 import { calculateOrderPrice } from "@/lib/pricing";
-import { generateOrderCode } from "@/lib/utils";
+import { generateOrderCode, parseJsonBody } from "@/lib/utils";
 import { generateWhatsAppLink } from "@/lib/whatsapp";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 // GET: Ambil semua pesanan milik user aktif (IDOR protected)
 export async function GET() {
@@ -55,7 +56,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
+    const rateCheck = checkRateLimit(`order:${user.id}`, 10, 5 * 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          error: `Terlalu banyak permintaan order dalam waktu singkat. Coba lagi dalam ${rateCheck.retryAfterSeconds} detik.`,
+        },
+        { status: 429 }
+      );
+    }
+
+    const body = await parseJsonBody(request);
+    if (!body) {
+      return NextResponse.json({ error: "Format data pesanan tidak valid." }, { status: 400 });
+    }
     const parsed = createOrderSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(

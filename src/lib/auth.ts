@@ -1,46 +1,13 @@
-import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { db } from "./db";
+import {
+  COOKIE_NAME,
+  signSessionToken,
+  verifySessionToken,
+  type TokenPayload,
+} from "./jwt";
 
-export const COOKIE_NAME = "yger_auth_token";
-const JWT_SECRET = process.env.JWT_SECRET || "super-secret-jwt-key-ygerjoki-aotr-change-in-production-2026";
-const encodedSecret = new TextEncoder().encode(JWT_SECRET);
-
-export interface TokenPayload {
-  userId: string;
-  email: string;
-  role: "CUSTOMER" | "ADMIN";
-  name: string;
-}
-
-/**
- * Buat JWT session token dengan masa berlaku 7 hari
- */
-export async function signSessionToken(payload: TokenPayload): Promise<string> {
-  return await new SignJWT({ ...payload })
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(payload.userId)
-    .setIssuedAt()
-    .setExpirationTime("7d")
-    .sign(encodedSecret);
-}
-
-/**
- * Verifikasi token JWT
- */
-export async function verifySessionToken(token: string): Promise<TokenPayload | null> {
-  try {
-    const { payload } = await jwtVerify(token, encodedSecret);
-    return {
-      userId: payload.sub as string,
-      email: payload.email as string,
-      role: payload.role as "CUSTOMER" | "ADMIN",
-      name: payload.name as string,
-    };
-  } catch {
-    return null;
-  }
-}
+export { COOKIE_NAME, signSessionToken, verifySessionToken, type TokenPayload };
 
 /**
  * Simpan token ke httpOnly cookie

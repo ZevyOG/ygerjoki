@@ -3,11 +3,12 @@ import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { registerSchema } from "@/lib/validations";
 import { signSessionToken, setSessionCookie } from "@/lib/auth";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { parseJsonBody } from "@/lib/utils";
 
 export async function POST(request: Request) {
   try {
-    const ip = request.headers.get("x-forwarded-for") || "local";
+    const ip = getClientIp(request);
     const rateCheck = checkRateLimit(`register:${ip}`, 5, 5 * 60 * 1000);
     if (!rateCheck.allowed) {
       return NextResponse.json(
@@ -18,7 +19,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
+    const body = await parseJsonBody(request);
+    if (!body) {
+      return NextResponse.json({ error: "Format data permintaan tidak valid." }, { status: 400 });
+    }
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {
       const firstError = parsed.error.issues[0]?.message || "Data pendaftaran tidak valid";

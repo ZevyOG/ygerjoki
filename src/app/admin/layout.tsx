@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   Shield,
+  KeyRound,
   Loader2,
 } from "lucide-react";
 
@@ -73,6 +74,12 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
       href: "/admin/customer",
       icon: Users,
       active: pathname.startsWith("/admin/customer"),
+    },
+    {
+      label: "Keamanan Akun",
+      href: "/admin/pengaturan",
+      icon: KeyRound,
+      active: pathname.startsWith("/admin/pengaturan"),
     },
   ];
 

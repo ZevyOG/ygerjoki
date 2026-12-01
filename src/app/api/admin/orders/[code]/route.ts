@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { updateOrderStatusSchema } from "@/lib/validations";
+import { parseJsonBody } from "@/lib/utils";
 import { generateWhatsAppLink } from "@/lib/whatsapp";
 
 // GET: Ambil detail pesanan (admin bisa akses semua pesanan)
@@ -71,7 +72,10 @@ export async function PATCH(
     const { code } = await params;
     const decodedCode = decodeURIComponent(code);
 
-    const body = await request.json();
+    const body = await parseJsonBody(request);
+    if (!body) {
+      return NextResponse.json({ error: "Format data permintaan tidak valid." }, { status: 400 });
+    }
     const parsed = updateOrderStatusSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(

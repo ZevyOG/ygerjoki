@@ -1,36 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { jwtVerify } from "jose";
-
-const JWT_SECRET = process.env.JWT_SECRET || "super-secret-jwt-key-ygerjoki-aotr-change-in-production-2026";
-const encodedSecret = new TextEncoder().encode(JWT_SECRET);
-const COOKIE_NAME = "yger_auth_token";
-
-interface DecodedToken {
-  sub: string;
-  email: string;
-  role: "CUSTOMER" | "ADMIN";
-  name: string;
-}
-
-async function verifyToken(token: string): Promise<DecodedToken | null> {
-  try {
-    const { payload } = await jwtVerify(token, encodedSecret);
-    return {
-      sub: payload.sub as string,
-      email: payload.email as string,
-      role: payload.role as "CUSTOMER" | "ADMIN",
-      name: payload.name as string,
-    };
-  } catch {
-    return null;
-  }
-}
+import { COOKIE_NAME, verifySessionToken } from "@/lib/jwt";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(COOKIE_NAME)?.value;
-  const decoded = token ? await verifyToken(token) : null;
+  const decoded = token ? await verifySessionToken(token) : null;
 
   // 1. Jalur Admin: /admin, /admin/*
   if (pathname.startsWith("/admin")) {
@@ -59,7 +34,7 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
     if (decoded.role === "ADMIN") {
-      // Role admin dilarang masuk ke dashboard customer, arahkan ke admin dashboard
+      // Role admin diarahkan ke admin dashboard
       return NextResponse.redirect(new URL("/admin", request.url));
     }
     return NextResponse.next();

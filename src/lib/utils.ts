@@ -40,3 +40,14 @@ export function formatDate(dateInput: Date | string): string {
     minute: "2-digit",
   });
 }
+
+/**
+ * Parsing body JSON request secara aman (mengembalikan null jika JSON tidak valid)
+ */
+export async function parseJsonBody(request: Request): Promise<unknown | null> {
+  try {
+    return await request.json();
+  } catch {
+    return null;
+  }
+}

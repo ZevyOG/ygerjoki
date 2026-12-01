@@ -3,6 +3,8 @@ import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { changePasswordSchema } from "@/lib/validations";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { parseJsonBody } from "@/lib/utils";
 
 export async function PATCH(request: Request) {
   try {
@@ -11,7 +13,20 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Sesi Anda telah berakhir. Silakan login kembali." }, { status: 401 });
     }
 
-    const body = await request.json();
+    const rateCheck = checkRateLimit(`password:${user.id}`, 5, 5 * 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          error: `Terlalu banyak percobaan ubah kata sandi. Coba lagi dalam ${rateCheck.retryAfterSeconds} detik.`,
+        },
+        { status: 429 }
+      );
+    }
+
+    const body = await parseJsonBody(request);
+    if (!body) {
+      return NextResponse.json({ error: "Format data permintaan tidak valid." }, { status: 400 });
+    }
     const parsed = changePasswordSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message || "Data kata sandi tidak valid" }, { status: 400 });

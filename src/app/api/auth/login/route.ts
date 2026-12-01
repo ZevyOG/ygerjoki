@@ -3,12 +3,16 @@ import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { loginSchema } from "@/lib/validations";
 import { signSessionToken, setSessionCookie } from "@/lib/auth";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { parseJsonBody } from "@/lib/utils";
 
 export async function POST(request: Request) {
   try {
-    const ip = request.headers.get("x-forwarded-for") || "local";
-    const body = await request.json();
+    const ip = getClientIp(request);
+    const body = await parseJsonBody(request);
+    if (!body) {
+      return NextResponse.json({ error: "Format data permintaan tidak valid." }, { status: 400 });
+    }
 
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
