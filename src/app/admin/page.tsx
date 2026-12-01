@@ -46,12 +46,17 @@ interface StatsData {
 export default function AdminDashboardPage() {
   const [data, setData] = useState<StatsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/stats")
-      .then((res) => res.json())
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Gagal memuat statistik.");
+        return json;
+      })
       .then((resData) => setData(resData))
-      .catch((err) => console.error(err))
+      .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
 
@@ -89,6 +94,14 @@ export default function AdminDashboardPage() {
       <div className="py-20 flex flex-col items-center justify-center text-zinc-500 space-y-3">
         <Loader2 className="w-8 h-8 animate-spin text-red-500" />
         <p className="text-sm">Memuat ringkasan data toko...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="p-6 rounded-2xl bg-red-950/40 border border-red-900/60 text-red-300 text-sm">
+        {error}
       </div>
     );
   }

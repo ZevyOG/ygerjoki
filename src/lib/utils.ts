@@ -31,13 +31,12 @@ export function generateOrderCode(): string {
 
 export function formatDate(dateInput: Date | string): string {
   const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
-  return new Intl.NumberFormat("id-ID", {
-    style: "decimal",
-  }) ? date.toLocaleDateString("id-ID", {
+  if (isNaN(date.getTime())) return "-";
+  return date.toLocaleDateString("id-ID", {
     day: "numeric",
     month: "short",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-  }) : date.toISOString();
+  });
 }

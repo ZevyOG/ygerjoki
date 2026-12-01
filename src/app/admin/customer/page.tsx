@@ -5,9 +5,6 @@ import Link from "next/link";
 import {
   Users,
   Search,
-  ShoppingBag,
-  TrendingUp,
-  Award,
   Loader2,
   ChevronDown,
   ChevronUp,
@@ -39,14 +36,19 @@ interface CustomerData {
 export default function AdminCustomersPage() {
   const [customers, setCustomers] = useState<CustomerData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/customers")
-      .then((res) => res.json())
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Gagal memuat data pelanggan.");
+        return json;
+      })
       .then((data) => setCustomers(data.customers || []))
-      .catch((err) => console.error(err))
+      .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
 
@@ -98,6 +100,8 @@ export default function AdminCustomersPage() {
             <Loader2 className="w-8 h-8 animate-spin text-red-500" />
             <p className="text-sm">Memuat data pelanggan...</p>
           </div>
+        ) : error ? (
+          <div className="p-6 text-center text-red-400 text-sm">{error}</div>
         ) : filteredCustomers.length === 0 ? (
           <div className="py-16 text-center text-zinc-500 space-y-2">
             <Users className="w-8 h-8 mx-auto text-zinc-600" />

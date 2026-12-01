@@ -1,14 +1,11 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
-  Clock,
-  RotateCw,
   CheckCircle2,
-  XCircle,
   Save,
   MessageCircle,
   User,
@@ -58,17 +55,18 @@ function AdminOrderDetailContent() {
 
   useEffect(() => {
     if (!rawCode) return;
-    fetch(`/api/orders/${encodeURIComponent(rawCode)}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Pesanan tidak ditemukan.");
-        return res.json();
+    fetch(`/api/admin/orders/${encodeURIComponent(rawCode)}`)
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Pesanan tidak ditemukan.");
+        return json;
       })
       .then((data) => {
         setOrder(data.order);
         setNewStatus(data.order.status);
         setNewAdminNote(data.order.adminNote || "");
       })
-      .catch((err) => setError(err.message))
+      .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, [rawCode]);
 

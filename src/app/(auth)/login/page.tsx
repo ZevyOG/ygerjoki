@@ -37,7 +37,16 @@ function LoginForm() {
         return;
       }
 
-      const destination = callbackUrl || data.redirectTo || "/order";
+      const isSafeCallback =
+        callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//");
+      const destination =
+        data.user?.role === "ADMIN"
+          ? isSafeCallback && callbackUrl.startsWith("/admin")
+            ? callbackUrl
+            : "/admin"
+          : isSafeCallback && !callbackUrl.startsWith("/admin")
+            ? callbackUrl
+            : data.redirectTo || "/order";
       router.push(destination);
       router.refresh();
     } catch {

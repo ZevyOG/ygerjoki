@@ -134,7 +134,9 @@ export async function POST(request: Request) {
     });
   } catch (error: unknown) {
     console.error("[Orders POST Error]", error);
-    const message = error instanceof Error ? error.message : "Gagal membuat pesanan.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json(
+      { error: "Gagal membuat pesanan. Silakan coba beberapa saat lagi." },
+      { status: 500 }
+    );
   }
 }

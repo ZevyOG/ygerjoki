@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -38,31 +38,38 @@ interface AdminOrder {
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [serviceFilter, setServiceFilter] = useState("ALL");
 
-  const fetchOrders = () => {
+  const fetchOrders = useCallback((searchQuery: string, statusVal: string, serviceVal: string) => {
     setLoading(true);
+    setError(null);
     const query = new URLSearchParams();
-    if (statusFilter !== "ALL") query.set("status", statusFilter);
-    if (serviceFilter !== "ALL") query.set("serviceType", serviceFilter);
-    if (search.trim()) query.set("search", search.trim());
+    if (statusVal !== "ALL") query.set("status", statusVal);
+    if (serviceVal !== "ALL") query.set("serviceType", serviceVal);
+    if (searchQuery.trim()) query.set("search", searchQuery.trim());
 
     fetch(`/api/admin/orders?${query.toString()}`)
-      .then((res) => res.json())
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || "Gagal memuat data pesanan.");
+        return json;
+      })
       .then((data) => setOrders(data.orders || []))
-      .catch((err) => console.error(err))
+      .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
-  };
+  }, []);
 
   useEffect(() => {
-    fetchOrders();
-  }, [statusFilter, serviceFilter]);
+    fetchOrders(search, statusFilter, serviceFilter);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter, serviceFilter, fetchOrders]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchOrders();
+    fetchOrders(search, statusFilter, serviceFilter);
   };
 
   const getStatusBadge = (status: string) => {
@@ -175,6 +182,8 @@ export default function AdminOrdersPage() {
             <Loader2 className="w-8 h-8 animate-spin text-red-500" />
             <p className="text-sm">Memuat daftar order...</p>
           </div>
+        ) : error ? (
+          <div className="p-6 text-center text-red-400 text-sm">{error}</div>
         ) : orders.length === 0 ? (
           <div className="py-16 text-center text-zinc-500 space-y-2">
             <ShoppingBag className="w-8 h-8 mx-auto text-zinc-600" />

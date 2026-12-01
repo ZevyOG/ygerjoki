@@ -30,7 +30,12 @@ export const createOrderSchema = z
       message: "Pilih jenis layanan yang valid",
     }),
     note: z.string().trim().max(300, "Catatan maksimal 300 karakter").optional(),
-    levels: z.number().int().min(1).max(500).optional(),
+    levels: z
+      .number()
+      .int("Jumlah level harus bilangan bulat")
+      .min(1, "Jumlah level minimal 1")
+      .max(300, "Jumlah level maksimal 300 per pesanan")
+      .optional(),
     currentPrestige: z.number().int().min(0).max(4).optional(),
     targetPrestige: z.number().int().min(1).max(5).optional(),
   })

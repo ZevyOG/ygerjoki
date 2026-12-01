@@ -24,10 +24,10 @@ export async function GET(request: Request) {
     if (search && search.trim()) {
       const q = search.trim();
       whereClause.OR = [
-        { code: { contains: q } },
-        { robloxUsername: { contains: q } },
-        { user: { name: { contains: q } } },
-        { user: { email: { contains: q } } },
+        { code: { contains: q, mode: "insensitive" } },
+        { robloxUsername: { contains: q, mode: "insensitive" } },
+        { user: { name: { contains: q, mode: "insensitive" } } },
+        { user: { email: { contains: q, mode: "insensitive" } } },
       ];
     }
 

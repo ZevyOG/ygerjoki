@@ -49,6 +49,9 @@ export function calculateLevelPrice(levels: number): PriceCalculationResult {
   if (!Number.isInteger(levels) || levels < PRICING_CONFIG.LEVEL.MIN_LEVELS) {
     throw new Error(`Jumlah level minimal ${PRICING_CONFIG.LEVEL.MIN_LEVELS} dan harus bilangan bulat.`);
   }
+  if (levels > PRICING_CONFIG.LEVEL.MAX_LEVELS) {
+    throw new Error(`Jumlah level maksimal ${PRICING_CONFIG.LEVEL.MAX_LEVELS} per pesanan.`);
+  }
 
   const originalPrice = levels * PRICING_CONFIG.LEVEL.PRICE_PER_LEVEL;
 

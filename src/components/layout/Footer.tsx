@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldCheck, MessageCircle, Heart, Zap } from "lucide-react";
+import { ShieldCheck, MessageCircle, Zap } from "lucide-react";
 
 export default function Footer() {
   const waNumber = process.env.NEXT_PUBLIC_WA_NUMBER || "628139170063";

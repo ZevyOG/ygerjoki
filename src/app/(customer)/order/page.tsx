@@ -244,11 +244,15 @@ function OrderForm() {
                     <input
                       type="number"
                       min={1}
-                      max={300}
+                      max={PRICING_CONFIG.LEVEL.MAX_LEVELS}
                       value={levels}
                       onChange={(e) => {
                         const val = parseInt(e.target.value, 10);
-                        setLevels(isNaN(val) ? 1 : Math.max(1, val));
+                        setLevels(
+                          isNaN(val)
+                            ? 1
+                            : Math.min(PRICING_CONFIG.LEVEL.MAX_LEVELS, Math.max(1, val))
+                        );
                       }}
                       className="w-full text-center py-3 text-2xl font-black text-white bg-zinc-950 border border-zinc-800 rounded-xl focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
                     />
@@ -258,7 +262,9 @@ function OrderForm() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setLevels((prev) => prev + 1)}
+                    onClick={() =>
+                      setLevels((prev) => Math.min(PRICING_CONFIG.LEVEL.MAX_LEVELS, prev + 1))
+                    }
                     className="w-12 h-12 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 flex items-center justify-center text-lg font-bold transition active:scale-95 border border-zinc-700"
                   >
                     <Plus className="w-5 h-5" />

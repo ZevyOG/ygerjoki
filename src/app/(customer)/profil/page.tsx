@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import {
@@ -24,6 +25,7 @@ interface UserProfile {
 }
 
 export default function ProfilePage() {
+  const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -49,10 +51,15 @@ export default function ProfilePage() {
           setProfile(data.user);
           setName(data.user.name);
           setPhone(data.user.phone || "");
+        } else {
+          router.push("/login?callbackUrl=/profil");
         }
       })
+      .catch(() => {
+        setProfileError("Gagal memuat data profil.");
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [router]);
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();

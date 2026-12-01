@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, Suspense } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -56,21 +56,24 @@ function OrderDetailContent() {
   useEffect(() => {
     if (!rawCode) return;
     fetch(`/api/orders/${encodeURIComponent(rawCode)}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Pesanan tidak ditemukan atau Anda tidak memiliki akses.");
-        return res.json();
+      .then(async (res) => {
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || "Pesanan tidak ditemukan atau Anda tidak memiliki akses.");
+        }
+        return json;
       })
       .then((data) => {
         setOrder(data.order);
         setWhatsappUrl(data.whatsappUrl);
       })
-      .catch((err) => setError(err.message))
+      .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, [rawCode]);
 
   const copyOrderCode = () => {
-    if (order?.code) {
-      navigator.clipboard.writeText(order.code);
+    if (order?.code && navigator?.clipboard) {
+      navigator.clipboard.writeText(order.code).catch(() => {});
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
