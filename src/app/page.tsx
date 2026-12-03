@@ -161,11 +161,11 @@ export default function HomePage() {
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>Exp & drop gold otomatis masuk ke akun Anda</span>
+                      <span>Drop dari joki milik anda semua</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>Pengerjaan raid & mission tercepat</span>
+                      <span>Pengerjaan joki di usahakan cepat</span>
                     </li>
                   </ul>
                 </div>
@@ -371,10 +371,10 @@ export default function HomePage() {
         <section className="py-16 border-t border-zinc-900 relative overflow-hidden">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
-              Siap Taklukkan Titan dengan Level Maksimal?
+              Ketinggalan level dengan teman teman mu?
             </h2>
             <p className="text-zinc-400 max-w-xl mx-auto text-sm sm:text-base">
-              Pesan sekarang dan biarkan pro-player YgerJoki membawa karakter AOTR Anda ke puncak!
+              Pesan sekarang agar kamu dapat menikmati bermain dengan level yang tinggi
             </p>
             <div className="pt-2">
               <Link
